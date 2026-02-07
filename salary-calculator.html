@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maaş Hesaplama</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blush:#F2E0D6;--lavender:#E4DAF0;--sage:#D6E5DB;--sky:#D4E4F0;--cream:#FBF8F4;--warm-white:#FEFCFA;--text-primary:#2D2A32;--text-secondary:#6B6572;--text-muted:#9B95A1;--accent:#C4A4D4;--accent-dark:#A07CB8;--success:#7DB88A;--danger:#C47A7A;--border:rgba(45,42,50,0.08);--border-s:rgba(45,42,50,0.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito Sans','Aptos',system-ui,-apple-system,sans-serif;background:var(--cream);color:var(--text-primary);font-weight:300;min-height:100vh}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+
+header{padding:22px 40px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);background:rgba(251,248,244,0.85);backdrop-filter:blur(16px);position:sticky;top:0;z-index:100}
+.logo{font-family:'Nunito Sans',sans-serif;font-weight:800;font-size:1.3rem}.logo span{color:var(--accent-dark)}
+.hdr-badges{display:flex;gap:10px}
+.badge{font-size:0.66rem;font-weight:500;letter-spacing:0.13em;text-transform:uppercase;padding:5px 13px;border-radius:100px}
+.badge-lav{color:var(--accent-dark);background:var(--lavender)}
+.badge-blush{color:#8B6B5B;background:var(--blush)}
+
+.app{display:flex;max-width:1220px;margin:0 auto;padding:32px 36px;gap:32px}
+.sidebar{width:215px;flex-shrink:0;position:sticky;top:88px;align-self:flex-start}
+.mlabel{font-size:0.64rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;padding-left:14px}
+.menu{display:flex;flex-direction:column;gap:4px}
+.mi{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:13px;cursor:pointer;transition:all .25s;border:1.5px solid transparent;user-select:none}
+.mi:hover{background:rgba(255,255,255,0.5)}
+.mi.active{background:var(--warm-white);border-color:var(--border);box-shadow:0 2px 10px rgba(0,0,0,0.04)}
+.mi-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:0.88rem;flex-shrink:0}
+.mi:nth-child(1) .mi-icon{background:var(--blush)}
+.mi:nth-child(2) .mi-icon{background:var(--sage)}
+.mi:nth-child(3) .mi-icon{background:var(--lavender)}
+.mi-t{font-size:0.82rem;font-weight:500;line-height:1.3}
+.mi-d{font-size:0.66rem;color:var(--text-muted);margin-top:1px}
+
+.content{flex:1;min-width:0}
+.pnl{display:none}.pnl.active{display:block;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.ph{margin-bottom:24px}
+.ph h1{font-family:'Nunito Sans',sans-serif;font-weight:800;font-size:1.55rem;margin-bottom:5px}
+.ph p{color:var(--text-secondary);font-size:0.86rem;line-height:1.5}
+
+.card{background:rgba(255,255,255,0.55);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:18px}
+.card-t{font-family:'Nunito Sans',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.card-t .dot{width:8px;height:8px;border-radius:50%}
+
+.fg-row{display:grid;gap:16px;margin-bottom:16px}
+.fg-row.c2{grid-template-columns:1fr 1fr}
+.fg-row.c3{grid-template-columns:1fr 1fr 1fr}
+.fg-row.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:0.74rem;font-weight:500;letter-spacing:0.05em;color:var(--text-secondary)}
+.iw{position:relative}
+.iw .pfx{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.82rem;pointer-events:none}
+.iw .sfx{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.78rem;pointer-events:none}
+input[type="number"],select{width:100%;padding:12px 14px;border:1.5px solid var(--border-s);border-radius:11px;background:var(--warm-white);font-family:inherit;font-size:0.88rem;color:var(--text-primary);outline:none;transition:border-color .25s,box-shadow .25s;-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(196,164,212,0.12)}
+.iw.has-pfx input{padding-left:30px}
+.iw.has-sfx input{padding-right:30px}
+select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%239B95A1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
+
+.cb-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cb-row input[type="checkbox"]{width:16px;height:16px;accent-color:var(--accent-dark);cursor:pointer;margin:0}
+.cb-row label{font-size:0.8rem;color:var(--text-secondary);cursor:pointer}
+
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+.btn{width:100%;padding:14px;background:var(--text-primary);color:var(--cream);border:none;border-radius:13px;font-family:inherit;font-size:0.9rem;font-weight:500;letter-spacing:0.03em;cursor:pointer;transition:transform .25s,box-shadow .25s;margin-top:4px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(45,42,50,0.14)}
+.btn:active{transform:translateY(0)}
+
+.results{display:none}.results.show{display:block;animation:fi .4s ease}
+
+.summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.sum-box{padding:22px 20px;border-radius:16px;text-align:center}
+.sum-box.net{background:var(--sage)}.sum-box.tax{background:var(--lavender)}.sum-box.cost{background:var(--blush)}
+.sum-box label{font-size:0.66rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-secondary);display:block;margin-bottom:6px}
+.sum-box .amt{font-family:'Nunito Sans',sans-serif;font-weight:800;font-size:1.65rem;letter-spacing:-0.02em}
+.sum-box .sub{font-size:0.72rem;color:var(--text-muted);margin-top:4px}
+
+.tbl-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:0.74rem;min-width:1020px}
+thead{background:var(--text-primary);color:var(--cream)}
+thead th{padding:10px 8px;font-weight:500;letter-spacing:0.03em;text-align:right;white-space:nowrap;border-right:1px solid rgba(255,255,255,0.08)}
+thead th:first-child{text-align:left;padding-left:16px}
+thead th:last-child{border-right:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(196,164,212,0.06)}
+tbody tr:nth-child(even){background:rgba(255,255,255,0.45)}
+tbody tr:nth-child(even):hover{background:rgba(196,164,212,0.08)}
+tbody td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);border-right:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody td:first-child{text-align:left;font-weight:500;padding-left:16px;color:var(--text-secondary)}
+tbody td:last-child{border-right:none}
+tbody tr.row-total{background:var(--lavender)!important;font-weight:600}
+tbody tr.row-total td{border-bottom:none;color:var(--text-primary)}
+tbody tr.row-bonus td{background:rgba(196,164,212,0.1)}
+tbody tr.row-raise td{background:rgba(125,184,138,0.08)}
+.tbl-neg{color:var(--danger)}
+
+.tax-summary{margin-top:0}
+.ts-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.ts-row:last-child{border-bottom:none}
+.ts-label{font-size:0.84rem;color:var(--text-secondary);display:flex;align-items:center;gap:8px}
+.ts-label .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ts-val{font-weight:500;font-size:0.88rem}
+.ts-val.ded{color:var(--danger)}.ts-val.inc{color:var(--success)}
+
+.bar-wrap{margin-top:18px}
+.bar-labels{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);margin-bottom:8px}
+.bar{height:10px;border-radius:100px;background:var(--sage);overflow:hidden}
+.bar-fill{height:100%;border-radius:100px;transition:width .6s ease}
+.bar-fill.tax-f{background:var(--accent)}
+
+/* Raise toggle & monthly grid */
+.toggle-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:var(--border-s);border-radius:100px;cursor:pointer;transition:background .3s}
+.toggle-track::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .3s;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.toggle input:checked+.toggle-track{background:var(--accent-dark)}
+.toggle input:checked+.toggle-track::after{transform:translateX(20px)}
+.toggle-label{font-size:0.84rem;color:var(--text-secondary);font-weight:400}
+
+.raise-panel{display:none;animation:fi .3s ease}
+.raise-panel.open{display:block}
+
+.raise-quick{display:flex;gap:10px;align-items:flex-end;margin-bottom:18px}
+.raise-quick .fg{flex:1}
+.btn-sm{padding:10px 20px;background:var(--accent-dark);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:0.8rem;font-weight:500;cursor:pointer;transition:transform .2s;white-space:nowrap;height:42px}
+.btn-sm:hover{transform:translateY(-1px)}
+
+.monthly-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.monthly-grid .mg-item{display:flex;flex-direction:column;gap:4px}
+.monthly-grid .mg-label{font-size:0.68rem;font-weight:500;color:var(--text-muted);letter-spacing:0.04em}
+.monthly-grid input{padding:10px 10px;font-size:0.82rem;text-align:right}
+.mg-item.changed input{border-color:var(--success);background:rgba(125,184,138,0.06)}
+
+footer{padding:20px 40px;border-top:1px solid var(--border);text-align:center;font-size:0.7rem;color:var(--text-muted);line-height:1.6}
+
+@media(max-width:900px){
+  .app{flex-direction:column;padding:20px 16px;gap:20px}
+  .sidebar{width:100%;position:static}
+  .menu{flex-direction:row;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .mi{flex-shrink:0;padding:10px 12px}.mi-d{display:none}
+  .fg-row.c2,.fg-row.c3,.fg-row.c4{grid-template-columns:1fr}
+  .summary-row{grid-template-columns:1fr}
+  .card{padding:20px}
+  header{padding:18px 16px}
+  .monthly-grid{grid-template-columns:repeat(2,1fr)}
+  .raise-quick{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">maaş<span>calc</span></div>
+  <div class="hdr-badges">
+    <div class="badge badge-blush">2026</div>
+    <div class="badge badge-lav">Türkiye</div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="mlabel">Hesaplama</div>
+    <nav class="menu">
+      <div class="mi active" onclick="switchTab('gtn',this)">
+        <div class="mi-icon">↓</div>
+        <div><div class="mi-t">Brütten Nete</div><div class="mi-d">Brüt → Net Maaş</div></div>
+      </div>
+      <div class="mi" onclick="switchTab('ntg',this)">
+        <div class="mi-icon">↑</div>
+        <div><div class="mi-t">Netten Brüte</div><div class="mi-d">Net → Brüt Maaş</div></div>
+      </div>
+      <div class="mi" onclick="switchTab('tax',this)">
+        <div class="mi-icon">%</div>
+        <div><div class="mi-t">Vergi Hesaplama</div><div class="mi-d">Yakında</div></div>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <!-- ==================== BRÜTTEN NETE ==================== -->
+    <div class="pnl active" id="pnl-gtn">
+      <div class="ph">
+        <h1>Brütten Nete Maaş Hesabı</h1>
+        <p>Brüt maaşınızı girerek aylık net maaşınızı ve yıllık detaylı dökümü görün.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><span class="dot" style="background:var(--blush)"></span> Kişisel Bilgiler</div>
+        <div class="fg-row c4">
+          <div class="fg"><label>Medeni Durum</label><select id="g-marital"><option value="single">Bekâr</option><option value="married">Evli</option></select></div>
+          <div class="fg"><label>Eşi Çalışıyor Mu?</label><select id="g-spouse"><option value="yes">Çalışıyor</option><option value="no">Çalışmıyor</option></select></div>
+          <div class="fg"><label>Çocuk Sayısı</label><select id="g-kids"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option></select></div>
+          <div class="fg"><label>Yıl</label><select id="g-year"><option value="2026">2026</option><option value="2025">2025</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><span class="dot" style="background:var(--sage)"></span> Maaş Bilgileri</div>
+        <div class="fg-row c2">
+          <div class="fg"><label>Ücret Tipi</label><select id="g-type"><option value="gross">Brütten Nete</option></select></div>
+          <div class="fg"><label>Brüt Maaş (Aylık ₺)</label><div class="iw has-pfx"><span class="pfx">₺</span><input type="number" id="g-salary" placeholder="75.000"></div></div>
+        </div>
+
+        <!-- SALARY RAISE — right below salary -->
+        <div class="divider"></div>
+        <div class="toggle-row">
+          <label class="toggle"><input type="checkbox" id="g-raise-toggle" onchange="toggleRaise('g')"><span class="toggle-track"></span></label>
+          <span class="toggle-label">Yıl İçinde Maaş Artışı Var</span>
+        </div>
+        <div class="raise-panel" id="g-raise-panel">
+          <div class="raise-quick">
+            <div class="fg">
+              <label>Artış Oranı (%)</label>
+              <div class="iw has-sfx">
+                <input type="number" id="g-raise-pct" placeholder="25" min="0" max="200">
+                <span class="sfx">%</span>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Geçerlilik Ayı</label>
+              <select id="g-raise-month">
+                <option value="1">Şubat</option><option value="2">Mart</option>
+                <option value="3">Nisan</option><option value="4">Mayıs</option>
+                <option value="5">Haziran</option><option value="6" selected>Temmuz</option>
+                <option value="7">Ağustos</option><option value="8">Eylül</option>
+                <option value="9">Ekim</option><option value="10">Kasım</option>
+                <option value="11">Aralık</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- MONTHLY INPUT — separate toggle -->
+        <div class="toggle-row" style="margin-top:4px">
+          <label class="toggle"><input type="checkbox" id="g-monthly-toggle" onchange="toggleMonthly('g')"><span class="toggle-track"></span></label>
+          <span class="toggle-label">Aylık Maaşları Tek Tek Gir</span>
+        </div>
+        <div class="raise-panel" id="g-monthly-panel">
+          <div class="monthly-grid" id="g-monthly-grid"></div>
+        </div>
+
+        <!-- BONUS -->
+        <div class="divider"></div>
+        <div class="card-t" style="font-size:0.95rem"><span class="dot" style="background:var(--sky)"></span> Prim / İkramiye (Opsiyonel)</div>
+        <div class="fg-row c3">
+          <div class="fg"><label>Hesaplama Yöntemi</label>
+            <select id="g-bonus-type" onchange="toggleBonusType('g')">
+              <option value="fixed">Sabit Tutar (₺)</option>
+              <option value="percent">Yıllık Brüt %</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label id="g-bonus-label">İkramiye Tutarı (Brüt ₺)</label>
+            <div class="iw" id="g-bonus-iw">
+              <span class="pfx" id="g-bonus-pfx">₺</span>
+              <input type="number" id="g-bonus-val" placeholder="0" style="padding-left:30px">
+            </div>
+          </div>
+          <div class="fg"><label>Ödeme Ayı</label><select id="g-bonus-month"><option value="-1">Seçiniz</option><option value="0">Ocak</option><option value="1">Şubat</option><option value="2">Mart</option><option value="3">Nisan</option><option value="4">Mayıs</option><option value="5">Haziran</option><option value="6">Temmuz</option><option value="7">Ağustos</option><option value="8">Eylül</option><option value="9">Ekim</option><option value="10">Kasım</option><option value="11">Aralık</option></select></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="cb-row"><input type="checkbox" id="g-employer" checked><label for="g-employer">İşveren Maliyetini Göster</label></div>
+        <div class="cb-row"><input type="checkbox" id="g-disc5" checked><label for="g-disc5">SGK İşveren Payında 5 Puanlık İndirim Uygula</label></div>
+        <button class="btn" onclick="calcGTN()">Hesapla</button>
+      </div>
+
+      <div class="results" id="gtn-res">
+        <div class="summary-row">
+          <div class="sum-box net"><label>Aylık Net Maaş</label><div class="amt" id="r-monthly-net">₺0</div><div class="sub" id="r-monthly-net-sub"></div></div>
+          <div class="sum-box tax"><label>Yıllık Toplam Vergi</label><div class="amt" id="r-yearly-tax">₺0</div><div class="sub" id="r-eff-rate">Efektif Oran: %0</div></div>
+          <div class="sum-box cost"><label>Yıllık İşveren Maliyeti</label><div class="amt" id="r-employer-cost">₺0</div></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:20px 24px 14px"><div class="card-t" style="margin-bottom:0"><span class="dot" style="background:var(--lavender)"></span> Aylık Detaylı Döküm</div></div>
+          <div class="tbl-wrap"><table><thead><tr>
+            <th>Ay</th><th>Brüt</th><th>SGK İşçi</th><th>İşsizlik İşçi</th><th>Gelir V.</th><th>Damga V.</th><th>Küm. Vergi Matrahı</th><th>AGİ</th><th>Net</th><th>SGK İşveren</th><th>Toplam Maliyet</th>
+          </tr></thead><tbody id="gtn-tbody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-t"><span class="dot" style="background:var(--accent)"></span> Vergi Özeti</div>
+          <div class="tax-summary">
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--sage)"></span>Yıllık Brüt Gelir</span><span class="ts-val inc" id="ts-gross">₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--sky)"></span>SGK + İşsizlik (İşçi)</span><span class="ts-val ded" id="ts-ssk">-₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--lavender)"></span>Gelir Vergisi</span><span class="ts-val ded" id="ts-income">-₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--blush)"></span>Damga Vergisi</span><span class="ts-val ded" id="ts-stamp">-₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--sage)"></span>AGİ</span><span class="ts-val inc" id="ts-agi">+₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--success)"></span><strong>Yıllık Net Maaş</strong></span><span class="ts-val inc" style="font-size:1rem" id="ts-net"><strong>₺0</strong></span></div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-labels"><span>Net Oran</span><span id="ts-bar-pct">%0</span></div>
+            <div class="bar"><div class="bar-fill tax-f" id="ts-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== NETTEN BRÜTE ==================== -->
+    <div class="pnl" id="pnl-ntg">
+      <div class="ph">
+        <h1>Netten Brüte Maaş Hesabı</h1>
+        <p>Hedeflediğiniz net maaşı girerek gereken brüt maaşı ve yıllık detaylı dökümü görün.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><span class="dot" style="background:var(--blush)"></span> Kişisel Bilgiler</div>
+        <div class="fg-row c4">
+          <div class="fg"><label>Medeni Durum</label><select id="n-marital"><option value="single">Bekâr</option><option value="married">Evli</option></select></div>
+          <div class="fg"><label>Eşi Çalışıyor Mu?</label><select id="n-spouse"><option value="yes">Çalışıyor</option><option value="no">Çalışmıyor</option></select></div>
+          <div class="fg"><label>Çocuk Sayısı</label><select id="n-kids"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option></select></div>
+          <div class="fg"><label>Yıl</label><select id="n-year"><option value="2026">2026</option><option value="2025">2025</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><span class="dot" style="background:var(--sage)"></span> Maaş Bilgileri</div>
+        <div class="fg-row c2">
+          <div class="fg"><label>Ücret Tipi</label><select><option>Netten Brüte</option></select></div>
+          <div class="fg"><label>İstenen Net Maaş (Aylık ₺)</label><div class="iw has-pfx"><span class="pfx">₺</span><input type="number" id="n-net" placeholder="45.000"></div></div>
+        </div>
+
+        <!-- SALARY RAISE -->
+        <div class="divider"></div>
+        <div class="toggle-row">
+          <label class="toggle"><input type="checkbox" id="n-raise-toggle" onchange="toggleRaise('n')"><span class="toggle-track"></span></label>
+          <span class="toggle-label">Yıl İçinde Maaş Artışı Var</span>
+        </div>
+        <div class="raise-panel" id="n-raise-panel">
+          <div class="raise-quick">
+            <div class="fg">
+              <label>Artış Oranı (%)</label>
+              <div class="iw has-sfx">
+                <input type="number" id="n-raise-pct" placeholder="25" min="0" max="200">
+                <span class="sfx">%</span>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Geçerlilik Ayı</label>
+              <select id="n-raise-month">
+                <option value="1">Şubat</option><option value="2">Mart</option>
+                <option value="3">Nisan</option><option value="4">Mayıs</option>
+                <option value="5">Haziran</option><option value="6" selected>Temmuz</option>
+                <option value="7">Ağustos</option><option value="8">Eylül</option>
+                <option value="9">Ekim</option><option value="10">Kasım</option>
+                <option value="11">Aralık</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- MONTHLY INPUT — separate toggle -->
+        <div class="toggle-row" style="margin-top:4px">
+          <label class="toggle"><input type="checkbox" id="n-monthly-toggle" onchange="toggleMonthly('n')"><span class="toggle-track"></span></label>
+          <span class="toggle-label">Aylık Maaşları Tek Tek Gir</span>
+        </div>
+        <div class="raise-panel" id="n-monthly-panel">
+          <div class="monthly-grid" id="n-monthly-grid"></div>
+        </div>
+
+        <!-- BONUS -->
+        <div class="divider"></div>
+        <div class="card-t" style="font-size:0.95rem"><span class="dot" style="background:var(--sky)"></span> Prim / İkramiye (Opsiyonel)</div>
+        <div class="fg-row c3">
+          <div class="fg"><label>Hesaplama Yöntemi</label>
+            <select id="n-bonus-type" onchange="toggleBonusType('n')">
+              <option value="fixed">Sabit Tutar (₺)</option>
+              <option value="percent">Yıllık Brüt %</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label id="n-bonus-label">İkramiye Tutarı (Net ₺)</label>
+            <div class="iw" id="n-bonus-iw">
+              <span class="pfx" id="n-bonus-pfx">₺</span>
+              <input type="number" id="n-bonus-val" placeholder="0" style="padding-left:30px">
+            </div>
+          </div>
+          <div class="fg"><label>Ödeme Ayı</label><select id="n-bonus-month"><option value="-1">Seçiniz</option><option value="0">Ocak</option><option value="1">Şubat</option><option value="2">Mart</option><option value="3">Nisan</option><option value="4">Mayıs</option><option value="5">Haziran</option><option value="6">Temmuz</option><option value="7">Ağustos</option><option value="8">Eylül</option><option value="9">Ekim</option><option value="10">Kasım</option><option value="11">Aralık</option></select></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="cb-row"><input type="checkbox" id="n-employer" checked><label for="n-employer">İşveren Maliyetini Göster</label></div>
+        <div class="cb-row"><input type="checkbox" id="n-disc5" checked><label for="n-disc5">SGK İşveren Payında 5 Puanlık İndirim Uygula</label></div>
+        <button class="btn" onclick="calcNTG()">Hesapla</button>
+      </div>
+
+      <div class="results" id="ntg-res">
+        <div class="summary-row">
+          <div class="sum-box cost"><label>Aylık Brüt Maaş</label><div class="amt" id="nr-monthly-gross">₺0</div><div class="sub" id="nr-monthly-gross-sub"></div></div>
+          <div class="sum-box tax"><label>Yıllık Toplam Vergi</label><div class="amt" id="nr-yearly-tax">₺0</div><div class="sub" id="nr-eff-rate">Efektif Oran: %0</div></div>
+          <div class="sum-box net"><label>Yıllık İşveren Maliyeti</label><div class="amt" id="nr-employer-cost">₺0</div></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:20px 24px 14px"><div class="card-t" style="margin-bottom:0"><span class="dot" style="background:var(--lavender)"></span> Aylık Detaylı Döküm</div></div>
+          <div class="tbl-wrap"><table><thead><tr>
+            <th>Ay</th><th>Brüt</th><th>SGK İşçi</th><th>İşsizlik İşçi</th><th>Gelir V.</th><th>Damga V.</th><th>Küm. Vergi Matrahı</th><th>AGİ</th><th>Net</th><th>SGK İşveren</th><th>Toplam Maliyet</th>
+          </tr></thead><tbody id="ntg-tbody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-t"><span class="dot" style="background:var(--accent)"></span> Vergi Özeti</div>
+          <div class="tax-summary">
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--sage)"></span>Yıllık Brüt Gelir</span><span class="ts-val inc" id="nts-gross">₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--sky)"></span>SGK + İşsizlik (İşçi)</span><span class="ts-val ded" id="nts-ssk">-₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--lavender)"></span>Gelir Vergisi</span><span class="ts-val ded" id="nts-income">-₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--blush)"></span>Damga Vergisi</span><span class="ts-val ded" id="nts-stamp">-₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--sage)"></span>AGİ</span><span class="ts-val inc" id="nts-agi">+₺0</span></div>
+            <div class="ts-row"><span class="ts-label"><span class="dot" style="background:var(--success)"></span><strong>Yıllık Net Maaş</strong></span><span class="ts-val inc" style="font-size:1rem" id="nts-net"><strong>₺0</strong></span></div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-labels"><span>Net Oran</span><span id="nts-bar-pct">%0</span></div>
+            <div class="bar"><div class="bar-fill tax-f" id="nts-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VERGİ HESAPLAMA (placeholder) ==================== -->
+    <div class="pnl" id="pnl-tax">
+      <div class="ph">
+        <h1>Vergi Hesaplama</h1>
+        <p>Maaş bordrosu bazlı vergi hesaplama modülü yakında eklenecektir.</p>
+      </div>
+      <div class="card" style="text-align:center;padding:60px 28px">
+        <div style="font-size:2.5rem;margin-bottom:16px">🚧</div>
+        <div style="font-family:'Nunito Sans',sans-serif;font-weight:800;font-size:1.2rem;margin-bottom:8px">Geliştirme Aşamasında</div>
+        <p style="color:var(--text-muted);font-size:0.88rem;max-width:400px;margin:0 auto;line-height:1.6">
+          Bu modül, bordro bilgilerinize göre brüt vergilendirilebilir geliri hesaplayacak şekilde tasarlanacaktır.
+        </p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer>Bu hesaplamalar bilgi amaçlıdır. Kesin sonuçlar için mali müşavirinize danışınız.</footer>
+
+<script>
+const MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const fmt=n=>'₺'+Math.round(n).toLocaleString('tr-TR');
+
+const BRACKETS=[[110000,.15],[230000,.20],[580000,.27],[3000000,.35],[Infinity,.40]];
+const SSK_CEIL=150000,SSK_EE=.14,UNEMP_EE=.01;
+const SSK_ER=.205,SSK_ER_D=.155,UNEMP_ER=.02;
+const STAMP=.00759,MIN_WAGE=26000;
+
+function getAGI(m,s,k){
+  let r=.50;if(m==='married'&&s==='no')r=.60;
+  const n=parseInt(k)||0;
+  for(let i=0;i<n;i++)r+=(i<2)?.075:.10;
+  return MIN_WAGE*r*.15;
+}
+
+function bracketTax(cum){
+  let tax=0,rem=Math.max(cum,0),prev=0;
+  for(const[lim,rate]of BRACKETS){const sz=lim-prev,ch=Math.min(rem,sz);tax+=ch*rate;rem-=ch;prev=lim;if(rem<=0)break}
+  return tax;
+}
+
+// Core calc: accepts array of 12 monthly gross amounts
+function calcYear(grossArr,bonusGross,bMonth,mar,sp,kids,disc5){
+  const rows=[];let cum=0;
+  let tG=0,tSSK=0,tU=0,tI=0,tSt=0,tAGI=0,tN=0,tSer=0,tC=0;
+  const agi=getAGI(mar,sp,kids);
+  for(let m=0;m<12;m++){
+    let b=grossArr[m],isB=false;
+    if(bMonth===m&&bonusGross>0){b+=bonusGross;isB=true}
+    const base=Math.min(b,SSK_CEIL);
+    const ssk=base*SSK_EE,un=base*UNEMP_EE;
+    const tb=b-ssk-un;
+    const it=bracketTax(cum+tb)-bracketTax(cum);
+    cum+=tb;
+    const st=b*STAMP;
+    const net=b-ssk-un-it-st+agi;
+    const erR=disc5?SSK_ER_D:SSK_ER;
+    const ser=base*erR+base*UNEMP_ER;
+    const cost=b+ser;
+    tG+=b;tSSK+=ssk;tU+=un;tI+=it;tSt+=st;tAGI+=agi;tN+=net;tSer+=ser;tC+=cost;
+    rows.push({month:MONTHS[m],brut:b,ssk,unemp:un,taxBase:tb,incTax:it,stamp:st,cumTax:cum,agi,net,sskEr:ser,cost,isBonus:isB,baseGross:grossArr[m]});
+  }
+  return{rows,tG,tSSK,tU,tI,tSt,tAGI,tN,tSer,tC};
+}
+
+// Reverse: find gross for a target net in a given month context
+function findGrossForNet(targetNet,cumPrior,mar,sp,kids,disc5){
+  const agi=getAGI(mar,sp,kids);
+  let lo=targetNet*0.5,hi=targetNet*2.5;
+  for(let i=0;i<80;i++){
+    const mid=(lo+hi)/2;
+    const base=Math.min(mid,SSK_CEIL);
+    const ssk=base*SSK_EE,un=base*UNEMP_EE;
+    const tb=mid-ssk-un;
+    const it=bracketTax(cumPrior+tb)-bracketTax(cumPrior);
+    const st=mid*STAMP;
+    const net=mid-ssk-un-it-st+agi;
+    if(net<targetNet)lo=mid;else hi=mid;
+  }
+  return(lo+hi)/2;
+}
+
+// Reverse calc: accepts array of 12 monthly net targets
+function calcYearReverse(netArr,bonusNet,bMonth,mar,sp,kids,disc5){
+  const rows=[];let cum=0;
+  let tG=0,tSSK=0,tU=0,tI=0,tSt=0,tAGI=0,tN=0,tSer=0,tC=0;
+  const agi=getAGI(mar,sp,kids);
+  for(let m=0;m<12;m++){
+    let targetNet=netArr[m];
+    let bonusGrossThisMonth=0;
+    // Find gross for base net
+    const grossBase=findGrossForNet(targetNet,cum,mar,sp,kids,disc5);
+    let b=grossBase;
+    let isB=false;
+
+    // If bonus month, also find gross for bonus net
+    if(bMonth===m&&bonusNet>0){
+      // Find total gross for (base net + bonus net)
+      const totalNet=targetNet+bonusNet;
+      const totalGross=findGrossForNet(totalNet,cum,mar,sp,kids,disc5);
+      bonusGrossThisMonth=totalGross-grossBase;
+      b=totalGross;
+      isB=true;
+    }
+
+    const base=Math.min(b,SSK_CEIL);
+    const ssk=base*SSK_EE,un=base*UNEMP_EE;
+    const tb=b-ssk-un;
+    const it=bracketTax(cum+tb)-bracketTax(cum);
+    cum+=tb;
+    const st=b*STAMP;
+    const net=b-ssk-un-it-st+agi;
+    const erR=disc5?SSK_ER_D:SSK_ER;
+    const ser=base*erR+base*UNEMP_ER;
+    const cost=b+ser;
+    tG+=b;tSSK+=ssk;tU+=un;tI+=it;tSt+=st;tAGI+=agi;tN+=net;tSer+=ser;tC+=cost;
+    rows.push({month:MONTHS[m],brut:b,ssk,unemp:un,taxBase:tb,incTax:it,stamp:st,cumTax:cum,agi,net,sskEr:ser,cost,isBonus:isB,baseGross:grossBase});
+  }
+  return{rows,tG,tSSK,tU,tI,tSt,tAGI,tN,tSer,tC};
+}
+
+function renderTbl(id,d,showEr){
+  const tb=document.getElementById(id);let h='';
+  const firstGross=d.rows[0].baseGross;
+  for(const r of d.rows){
+    const isRaise=Math.round(r.baseGross)!==Math.round(firstGross)&&!r.isBonus;
+    let cls='';
+    if(r.isBonus)cls=' class="row-bonus"';
+    else if(isRaise)cls=' class="row-raise"';
+    h+=`<tr${cls}><td>${r.month}${r.isBonus?' ★':''}${isRaise?' ↑':''}</td><td>${fmt(r.brut)}</td><td class="tbl-neg">${fmt(r.ssk)}</td><td class="tbl-neg">${fmt(r.unemp)}</td><td class="tbl-neg">${fmt(r.incTax)}</td><td class="tbl-neg">${fmt(r.stamp)}</td><td>${fmt(r.cumTax)}</td><td>${fmt(r.agi)}</td><td style="font-weight:500;color:var(--success)">${fmt(r.net)}</td>`;
+    if(showEr)h+=`<td>${fmt(r.sskEr)}</td><td>${fmt(r.cost)}</td>`;
+    h+='</tr>';
+  }
+  h+=`<tr class="row-total"><td>TOPLAM</td><td>${fmt(d.tG)}</td><td class="tbl-neg">${fmt(d.tSSK)}</td><td class="tbl-neg">${fmt(d.tU)}</td><td class="tbl-neg">${fmt(d.tI)}</td><td class="tbl-neg">${fmt(d.tSt)}</td><td>—</td><td>${fmt(d.tAGI)}</td><td style="color:var(--success)">${fmt(d.tN)}</td>`;
+  if(showEr)h+=`<td>${fmt(d.tSer)}</td><td>${fmt(d.tC)}</td>`;
+  h+='</tr>';
+  tb.innerHTML=h;
+}
+
+function switchTab(id,el){
+  document.querySelectorAll('.mi').forEach(m=>m.classList.remove('active'));
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pnl-'+id).classList.add('active');
+}
+
+// ===== TOGGLE MANAGEMENT =====
+function toggleRaise(prefix){
+  const open=document.getElementById(prefix+'-raise-toggle').checked;
+  document.getElementById(prefix+'-raise-panel').classList.toggle('open',open);
+  if(open){
+    const monthlyOn=document.getElementById(prefix+'-monthly-toggle').checked;
+    if(monthlyOn) syncRaiseToGrid(prefix);
+  }
+}
+
+function toggleMonthly(prefix){
+  const open=document.getElementById(prefix+'-monthly-toggle').checked;
+  document.getElementById(prefix+'-monthly-panel').classList.toggle('open',open);
+  if(open) buildMonthlyGrid(prefix);
+}
+
+function toggleBonusType(prefix){
+  const type=document.getElementById(prefix+'-bonus-type').value;
+  const label=document.getElementById(prefix+'-bonus-label');
+  const pfx=document.getElementById(prefix+'-bonus-pfx');
+  const input=document.getElementById(prefix+'-bonus-val');
+  const iw=document.getElementById(prefix+'-bonus-iw');
+  if(type==='percent'){
+    label.textContent='Yıllık Brüt Üzerinden (%)';
+    pfx.textContent='%';
+    input.placeholder='10';
+    input.value='';
+  }else{
+    const isNet=prefix==='n';
+    label.textContent=isNet?'İkramiye Tutarı (Net ₺)':'İkramiye Tutarı (Brüt ₺)';
+    pfx.textContent='₺';
+    input.placeholder='0';
+    input.value='';
+  }
+}
+
+function buildMonthlyGrid(prefix){
+  const grid=document.getElementById(prefix+'-monthly-grid');
+  const isNet=prefix==='n';
+  const base=parseFloat(document.getElementById(isNet?'n-net':'g-salary').value)||0;
+  // If raise is active, pre-fill with raise values
+  const raiseOn=document.getElementById(prefix+'-raise-toggle').checked;
+  const raisePct=parseFloat(document.getElementById(prefix+'-raise-pct').value)||0;
+  const raiseMonth=parseInt(document.getElementById(prefix+'-raise-month').value);
+  let h='';
+  for(let i=0;i<12;i++){
+    let val=Math.round(base);
+    if(raiseOn&&raisePct>0&&i>=raiseMonth) val=Math.round(base*(1+raisePct/100));
+    h+=`<div class="mg-item${val!==Math.round(base)?' changed':''}" id="${prefix}-mg-${i}">
+      <span class="mg-label">${MONTHS[i]}</span>
+      <input type="number" id="${prefix}-m-${i}" value="${val}" oninput="markChanged('${prefix}',${i})">
+    </div>`;
+  }
+  grid.innerHTML=h;
+}
+
+function markChanged(prefix,idx){
+  const base=parseFloat(document.getElementById(prefix+'-m-0').value)||0;
+  const val=parseFloat(document.getElementById(prefix+'-m-'+idx).value)||0;
+  const item=document.getElementById(prefix+'-mg-'+idx);
+  if(Math.round(val)!==Math.round(base))item.classList.add('changed');
+  else item.classList.remove('changed');
+}
+
+// Called when raise toggles on and monthly grid is open - syncs grid values
+function syncRaiseToGrid(prefix){
+  const pct=parseFloat(document.getElementById(prefix+'-raise-pct').value)||0;
+  const fromMonth=parseInt(document.getElementById(prefix+'-raise-month').value);
+  const isNet=prefix==='n';
+  const base=parseFloat(document.getElementById(isNet?'n-net':'g-salary').value)||0;
+  if(base<=0)return;
+  const raised=pct>0?Math.round(base*(1+pct/100)):Math.round(base);
+  for(let i=0;i<12;i++){
+    const inp=document.getElementById(prefix+'-m-'+i);
+    if(!inp)continue;
+    const val=i>=fromMonth&&pct>0?raised:Math.round(base);
+    inp.value=val;
+    const item=document.getElementById(prefix+'-mg-'+i);
+    if(val!==Math.round(base))item.classList.add('changed');
+    else item.classList.remove('changed');
+  }
+}
+
+function getMonthlyValues(prefix){
+  const arr=[];
+  const isNet=prefix==='n';
+  const baseSalary=parseFloat(document.getElementById(isNet?'n-net':'g-salary').value)||0;
+  const monthlyOn=document.getElementById(prefix+'-monthly-toggle').checked;
+  const raiseOn=document.getElementById(prefix+'-raise-toggle').checked;
+
+  if(monthlyOn){
+    // Manual monthly inputs take priority — check if grid exists
+    const firstInput=document.getElementById(prefix+'-m-0');
+    if(firstInput){
+      for(let i=0;i<12;i++){
+        const el=document.getElementById(prefix+'-m-'+i);
+        arr.push(el?parseFloat(el.value)||0:baseSalary);
+      }
+    }else{
+      // Grid not built yet, fall through to raise or base
+      if(raiseOn){
+        const pct=parseFloat(document.getElementById(prefix+'-raise-pct').value)||0;
+        const fromMonth=parseInt(document.getElementById(prefix+'-raise-month').value);
+        const raised=baseSalary*(1+pct/100);
+        for(let i=0;i<12;i++) arr.push(i>=fromMonth&&pct>0?raised:baseSalary);
+      }else{
+        for(let i=0;i<12;i++) arr.push(baseSalary);
+      }
+    }
+  }else if(raiseOn){
+    const pct=parseFloat(document.getElementById(prefix+'-raise-pct').value)||0;
+    const fromMonth=parseInt(document.getElementById(prefix+'-raise-month').value);
+    const raised=baseSalary*(1+pct/100);
+    for(let i=0;i<12;i++){
+      arr.push(i>=fromMonth&&pct>0?raised:baseSalary);
+    }
+  }else{
+    for(let i=0;i<12;i++) arr.push(baseSalary);
+  }
+  return arr;
+}
+
+function resolveBonus(prefix,grossArr){
+  const type=document.getElementById(prefix+'-bonus-type').value;
+  const val=parseFloat(document.getElementById(prefix+'-bonus-val').value)||0;
+  if(val<=0)return 0;
+  if(type==='percent'){
+    const yearlyGross=grossArr.reduce((a,b)=>a+b,0);
+    return yearlyGross*val/100;
+  }else{
+    return val;
+  }
+}
+
+// ===== GROSS TO NET =====
+function calcGTN(){
+  const grossArr=getMonthlyValues('g');
+  if(grossArr[0]<=0)return;
+  const bonus=resolveBonus('g',grossArr);
+  const bm=parseInt(document.getElementById('g-bonus-month').value);
+  const mar=document.getElementById('g-marital').value;
+  const sp=document.getElementById('g-spouse').value;
+  const kids=document.getElementById('g-kids').value;
+  const showE=document.getElementById('g-employer').checked;
+  const d5=document.getElementById('g-disc5').checked;
+
+  const d=calcYear(grossArr,bonus,bm,mar,sp,kids,d5);
+  const baseNet=d.rows.find(r=>!r.isBonus)?.net||d.rows[0].net;
+  document.getElementById('r-monthly-net').textContent=fmt(baseNet);
+
+  const hasRaise=new Set(grossArr.map(Math.round)).size>1;
+  if(hasRaise){
+    const lastNet=d.rows.filter(r=>!r.isBonus).pop()?.net||baseNet;
+    document.getElementById('r-monthly-net-sub').textContent=Math.round(lastNet)!==Math.round(baseNet)?`Artış Sonrası: ${fmt(lastNet)}`:'';
+  }else{
+    document.getElementById('r-monthly-net-sub').textContent='';
+  }
+
+  document.getElementById('r-yearly-tax').textContent=fmt(d.tI+d.tSt);
+  const eff=d.tG>0?((d.tI+d.tSt)/d.tG*100):0;
+  document.getElementById('r-eff-rate').textContent=`Efektif Oran: %${eff.toFixed(1)}`;
+  document.getElementById('r-employer-cost').textContent=fmt(d.tC);
+  renderTbl('gtn-tbody',d,showE);
+
+  document.getElementById('ts-gross').textContent=fmt(d.tG);
+  document.getElementById('ts-ssk').textContent='-'+fmt(d.tSSK+d.tU);
+  document.getElementById('ts-income').textContent='-'+fmt(d.tI);
+  document.getElementById('ts-stamp').textContent='-'+fmt(d.tSt);
+  document.getElementById('ts-agi').textContent='+'+fmt(d.tAGI);
+  document.getElementById('ts-net').innerHTML='<strong>'+fmt(d.tN)+'</strong>';
+  const np=d.tG>0?(d.tN/d.tG*100):0;
+  document.getElementById('ts-bar-pct').textContent='%'+np.toFixed(1);
+  document.getElementById('ts-bar').style.width=np+'%';
+
+  document.getElementById('gtn-res').classList.add('show');
+  document.getElementById('gtn-res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ===== NET TO GROSS =====
+function calcNTG(){
+  const netArr=getMonthlyValues('n');
+  if(netArr[0]<=0)return;
+  const mar=document.getElementById('n-marital').value;
+  const sp=document.getElementById('n-spouse').value;
+  const kids=document.getElementById('n-kids').value;
+  const showE=document.getElementById('n-employer').checked;
+  const d5=document.getElementById('n-disc5').checked;
+  const bm=parseInt(document.getElementById('n-bonus-month').value);
+
+  // For NTG with % bonus, we need to first find gross without bonus, then compute bonus
+  const bonusType=document.getElementById('n-bonus-type').value;
+  const bonusInputVal=parseFloat(document.getElementById('n-bonus-val').value)||0;
+  let bonusNet=0;
+
+  if(bonusType==='percent'&&bonusInputVal>0){
+    // First pass: find gross salaries without bonus to get yearly gross
+    const dNoBon=calcYearReverse(netArr,0,-1,mar,sp,kids,d5);
+    const yearlyGross=dNoBon.tG;
+    // Gross bonus = yearlyGross * pct/100, approximate net as 65%
+    bonusNet=yearlyGross*bonusInputVal/100*0.65;
+  }else{
+    bonusNet=bonusInputVal;
+  }
+
+  const d=calcYearReverse(netArr,bonusNet,bm,mar,sp,kids,d5);
+
+  const baseGross=d.rows.find(r=>!r.isBonus)?.baseGross||d.rows[0].baseGross;
+  document.getElementById('nr-monthly-gross').textContent=fmt(baseGross);
+
+  const hasRaise=new Set(netArr.map(Math.round)).size>1;
+  if(hasRaise){
+    const lastGross=d.rows.filter(r=>!r.isBonus).pop()?.baseGross||baseGross;
+    document.getElementById('nr-monthly-gross-sub').textContent=Math.round(lastGross)!==Math.round(baseGross)?`Artış Sonrası: ${fmt(lastGross)}`:'';
+  }else{
+    document.getElementById('nr-monthly-gross-sub').textContent='';
+  }
+
+  document.getElementById('nr-yearly-tax').textContent=fmt(d.tI+d.tSt);
+  const eff=d.tG>0?((d.tI+d.tSt)/d.tG*100):0;
+  document.getElementById('nr-eff-rate').textContent=`Efektif Oran: %${eff.toFixed(1)}`;
+  document.getElementById('nr-employer-cost').textContent=fmt(d.tC);
+  renderTbl('ntg-tbody',d,showE);
+
+  document.getElementById('nts-gross').textContent=fmt(d.tG);
+  document.getElementById('nts-ssk').textContent='-'+fmt(d.tSSK+d.tU);
+  document.getElementById('nts-income').textContent='-'+fmt(d.tI);
+  document.getElementById('nts-stamp').textContent='-'+fmt(d.tSt);
+  document.getElementById('nts-agi').textContent='+'+fmt(d.tAGI);
+  document.getElementById('nts-net').innerHTML='<strong>'+fmt(d.tN)+'</strong>';
+  const np=d.tG>0?(d.tN/d.tG*100):0;
+  document.getElementById('nts-bar-pct').textContent='%'+np.toFixed(1);
+  document.getElementById('nts-bar').style.width=np+'%';
+
+  document.getElementById('ntg-res').classList.add('show');
+  document.getElementById('ntg-res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
